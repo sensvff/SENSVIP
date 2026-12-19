@@ -1,6 +1,6 @@
 // SENSVIP - service worker: sempre tenta a versão NOVA primeiro; só usa a cópia guardada se estiver sem internet.
-var CACHE = "sensvip-v4";
-var ARQ = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "fundo2.jpg"];
+var CACHE = "sensvip-v5";
+var ARQ = ["./", "index.html", "manifest-v2.webmanifest", "icon-v2-192.png", "icon-v2-512.png", "fundo2.jpg"];
 
 self.addEventListener("install", function (e) {
   self.skipWaiting();
