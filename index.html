@@ -13,6 +13,9 @@
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:radial-gradient(circle at 15% -10%,rgba(255,45,117,.4),transparent 45%),radial-gradient(circle at 95% 0,rgba(0,194,255,.35),transparent 40%),var(--bg);background-attachment:fixed;color:var(--tx);font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;font-size:18px}
 body::before{content:"";position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;z-index:-2;transform:translateZ(0);background:linear-gradient(rgba(8,4,20,.3),rgba(8,4,20,.5)),url(fundo2.jpg) center top/cover no-repeat;pointer-events:none}
+#langs{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:8px;z-index:50;display:flex;gap:4px;background:rgba(10,5,25,.72);padding:4px;border-radius:22px;border:1px solid var(--bd)}
+#langs button{border:0;background:transparent;font-size:20px;line-height:1;padding:4px 7px;border-radius:16px;cursor:pointer;opacity:.5}
+#langs button.on{opacity:1;background:rgba(255,255,255,.2)}
 main{max-width:520px;margin:0 auto;padding:20px 16px 40px}
 h1{font-size:52px;line-height:1;margin:0 0 4px;font-weight:800;letter-spacing:.5px}
 h1 span{background:linear-gradient(90deg,#ff2d75,#ffb800);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -60,69 +63,75 @@ button.go#gerar{animation:beat 2.4s infinite}
 </head>
 <body>
 <canvas id="galaxy"></canvas>
+<div id="langs"><button data-l="pt" title="Português (Brasil)" aria-label="Português">🇧🇷</button><button data-l="en" title="English (US)" aria-label="English">🇺🇸</button><button data-l="es" title="Español" aria-label="Español">🇪🇸</button></div>
 <div id="lock" style="padding:0 16px"><div class="card" style="max-width:420px;margin:12vh auto 0">
 <h1 style="font-size:44px">SENS<span>VIP</span></h1>
-<p class="sub">Digite sua chave de acesso para entrar.</p>
+<p class="sub" data-i18n="lockSub">Digite sua chave de acesso para entrar.</p>
 <input id="keyIn" class="num" type="text" placeholder="SVIP-XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase;text-align:center;letter-spacing:1px">
 <div class="err hide" id="keyErr"></div>
-<button class="go" id="keyBtn" style="margin:14px 0 0">ENTRAR</button>
-<p class="how" style="margin-top:12px">Não tem chave? Fale com o vendedor para comprar o acesso.</p>
+<button class="go" id="keyBtn" style="margin:14px 0 0" data-i18n="entrar">ENTRAR</button>
+<p class="how" data-i18n="semChave" style="margin-top:12px">Não tem chave? Fale com o vendedor para comprar o acesso.</p>
 </div></div>
 <main id="app" class="hide">
 <h1>SENS<span>VIP</span></h1>
-<p class="sub">Escolha seu celular e gere uma sensi para treinar e ajustar.</p>
+<p class="sub" data-i18n="sub">Escolha seu celular e gere uma sensi para treinar e ajustar.</p>
 
-<div class="notice"><b>Atenção:</b> a resolução só funciona junto com a DPI. Se você ativar a resolução sem DPI, ela é ignorada e a sensi é calculada só pelo celular.</div>
+<div class="notice" data-i18n-html="aviso"><b>Atenção:</b> a resolução só funciona junto com a DPI. Se você ativar a resolução sem DPI, ela é ignorada e a sensi é calculada só pelo celular.</div>
 
 <div class="card">
-<label for="marca">Marca</label>
+<label for="marca" data-i18n="marca">Marca</label>
 <select id="marca"></select>
-<label for="modelo">Modelo</label>
+<label for="modelo" data-i18n="modelo">Modelo</label>
 <select id="modelo"></select>
-<label>Nível do aparelho</label>
+<label data-i18n="nivel">Nível do aparelho</label>
 <div class="seg" id="tier"></div>
-<label>Estilo de jogo</label>
+<label data-i18n="estilo">Estilo de jogo</label>
 <div class="seg" id="estilo"></div>
 
-<label>Ajustes de tela</label>
-<label class="chk" id="cDpi"><input type="checkbox" id="dpi"> Usar DPI</label>
+<label data-i18n="ajustes">Ajustes de tela</label>
+<label class="chk" id="cDpi"><input type="checkbox" id="dpi"> <span data-i18n="usarDpi">Usar DPI</span></label>
 <div class="seg hide" id="dpiModo" style="margin-top:8px"></div>
-<input type="number" id="dpiVal" class="num hide" min="120" max="3000" step="1" value="400" inputmode="numeric" placeholder="Digite a DPI (ex: 400)">
-<label class="chk dis" id="cRes"><input type="checkbox" id="res" disabled> Usar resolução</label>
+<input type="number" id="dpiVal" class="num hide" min="120" max="3000" step="1" value="400" inputmode="numeric" placeholder="Digite a DPI (ex: 400)" data-i18n-ph="phDpi">
+<label class="chk dis" id="cRes"><input type="checkbox" id="res" disabled> <span data-i18n="usarRes">Usar resolução</span></label>
 <div class="seg hide" id="resModo" style="margin-top:8px"></div>
 <select id="resVal" class="hide"></select>
-<label class="chk" id="cBtn"><input type="checkbox" id="btn"> Usar botão de tiro</label>
+<label class="chk" id="cBtn"><input type="checkbox" id="btn"> <span data-i18n="usarBtn">Usar botão de tiro</span></label>
 <div class="seg hide" id="btnModo" style="margin-top:8px"></div>
-<input type="number" id="btnVal" class="num hide" min="10" max="100" step="1" value="50" inputmode="numeric" placeholder="Tamanho do botão (10 a 100%)">
+<input type="number" id="btnVal" class="num hide" min="10" max="100" step="1" value="50" inputmode="numeric" placeholder="Tamanho do botão (10 a 100%)" data-i18n-ph="phBtn">
 <div class="err hide" id="erro"></div>
 </div>
 
-<button class="go" id="gerar">GERAR SENSI</button>
+<button class="go" id="gerar" data-i18n="gerar">GERAR SENSI</button>
 
 <div class="card hide" id="out">
 <h2 id="tit"></h2>
 <div id="lista"></div>
 <p class="how" id="ajuste"></p>
-<button class="go" id="copiar" style="font-size:18px;margin:10px 0 0">COPIAR SENSI</button>
+<button class="go" id="copiar" data-i18n="copiar" style="font-size:18px;margin:10px 0 0">COPIAR SENSI</button>
 </div>
 
 <div class="card hide" id="dicas">
-<h2>Dicas para dar mais capa</h2>
+<h2 data-i18n="dicasTit">Dicas para dar mais capa</h2>
 <p class="how" id="dicaEstilo"></p>
-<p class="how">1. <b>Mira na altura da cabeça:</b> ande já com a mira na cabeça do inimigo, não no peito.<br><br>2. <b>Treino de 10 minutos:</b> use o modo treino todo dia, sempre com a mesma sensi, para a mão criar memória.<br><br>3. <b>Uma mudança por vez:</b> mexa só em uma sensi, teste, e só depois mude outra.<br><br>4. <b>Fone de ouvido:</b> o som mostra onde o inimigo está, e você já chega com a mira certa.<br><br>5. <b>Puxada para cima:</b> treine arrastar o dedo devagar para cima, a partir do botão de tiro, ao abrir fogo, para segurar a mira na cabeça.<br><br>6. <b>Descanse a mão:</b> mão cansada erra mais. Faça pausas entre as partidas.</p>
+<p class="how" data-i18n-html="dicasHtml">1. <b>Mira na altura da cabeça:</b> ande já com a mira na cabeça do inimigo, não no peito.<br><br>2. <b>Treino de 10 minutos:</b> use o modo treino todo dia, sempre com a mesma sensi, para a mão criar memória.<br><br>3. <b>Uma mudança por vez:</b> mexa só em uma sensi, teste, e só depois mude outra.<br><br>4. <b>Fone de ouvido:</b> o som mostra onde o inimigo está, e você já chega com a mira certa.<br><br>5. <b>Puxada para cima:</b> treine arrastar o dedo devagar para cima, a partir do botão de tiro, ao abrir fogo, para segurar a mira na cabeça.<br><br>6. <b>Descanse a mão:</b> mão cansada erra mais. Faça pausas entre as partidas.</p>
 </div>
 
-<div class="card how">
+<div class="card how" data-i18n-html="comoHtml">
 <b>Como aplicar DPI e resolução:</b> no Android, ative as opções de desenvolvedor e altere a "menor largura" (DPI). A resolução costuma ser alterada com Brevent ou ADB. Anote os valores originais para voltar ao normal. Mudar esses ajustes pode deixar a tela pequena demais ou bugar alguns apps.<br><br>
 A sensi gerada é um ponto de partida. Teste no treino e ajuste de 5 em 5 pontos.
 </div>
 </main>
 
 <script>
+var TX={"pt": {"lockSub": "Digite sua chave de acesso para entrar.", "entrar": "ENTRAR", "semChave": "Não tem chave? Fale com o vendedor para comprar o acesso.", "sub": "Escolha seu celular e gere uma sensi para treinar e ajustar.", "aviso": "<b>Atenção:</b> a resolução só funciona junto com a DPI. Se você ativar a resolução sem DPI, ela é ignorada e a sensi é calculada só pelo celular.", "marca": "Marca", "modelo": "Modelo", "nivel": "Nível do aparelho", "estilo": "Estilo de jogo", "ajustes": "Ajustes de tela", "usarDpi": "Usar DPI", "usarRes": "Usar resolução", "usarBtn": "Usar botão de tiro", "phDpi": "Digite a DPI (ex: 400)", "phBtn": "Tamanho do botão (10 a 100%)", "gerar": "GERAR SENSI", "copiar": "COPIAR SENSI", "copiado": "COPIADO!", "dicasTit": "Dicas para dar mais capa", "dicasHtml": "1. <b>Mira na altura da cabeça:</b> ande já com a mira na cabeça do inimigo, não no peito.<br><br>2. <b>Treino de 10 minutos:</b> use o modo treino todo dia, sempre com a mesma sensi, para a mão criar memória.<br><br>3. <b>Uma mudança por vez:</b> mexa só em uma sensi, teste, e só depois mude outra.<br><br>4. <b>Fone de ouvido:</b> o som mostra onde o inimigo está, e você já chega com a mira certa.<br><br>5. <b>Puxada para cima:</b> treine arrastar o dedo devagar para cima, a partir do botão de tiro, ao abrir fogo, para segurar a mira na cabeça.<br><br>6. <b>Descanse a mão:</b> mão cansada erra mais. Faça pausas entre as partidas.", "comoHtml": "<b>Como aplicar DPI e resolução:</b> no Android, ative as opções de desenvolvedor e altere a \"menor largura\" (DPI). A resolução costuma ser alterada com Brevent ou ADB. Anote os valores originais para voltar ao normal. Mudar esses ajustes pode deixar a tela pequena demais ou bugar alguns apps.<br><br>A sensi gerada é um ponto de partida. Teste no treino e ajuste de 5 em 5 pontos.", "t0": "Básico", "t1": "Intermediário", "t2": "Topo de linha", "e0": "Rush", "e1": "Equilibrado", "e2": "Longa distância", "m0": "Eu escolho a DPI", "m1": "DPI automática", "r0": "Eu escolho a resolução", "r1": "Resolução automática", "b0": "Eu escolho o tamanho", "b1": "Botão automático", "n0": "Geral", "n1": "Ponto vermelho", "n2": "Mira 2x", "n3": "Mira 4x", "n4": "AWM", "n5": "Olhar livre", "outraMarca": "Outra marca", "outroModelo": "Outro modelo (não listado)", "outroSuf": " (outro modelo)", "semDpi": "Sem DPI", "dpiLbl": "DPI", "auto": "automática", "resLbl": "resolução", "btnLbl": "Botão de tiro", "btnAuto": "(automático)", "feito": "Feito no SensVIP", "errAtive": "Ative a DPI primeiro. Sem DPI, a resolução não serve para a sensi.", "errDpi": "Digite uma DPI entre 120 e 3000.", "errBtn": "Digite um tamanho de botão entre 10 e 100.", "dica0": "Seu estilo é rush: no combate de perto, faça movimentos curtos e treine rajadas de 3 a 5 balas com o ponto vermelho.", "dica1": "Seu estilo é equilibrado: treine a troca rápida de mira entre o ponto vermelho e a 2x, para lutar perto e médio.", "dica2": "Seu estilo é longa distância: faça movimentos pequenos e treine a 4x e a AWM, parado e em movimento lento.", "aj1": "Ficou muito rápido? Diminua <b>5 pontos</b> em tudo. Ficou pesado? Aumente <b>5 pontos</b>. Teste no treino antes de jogar ranqueada. A sensi já foi combinada com o botão, a DPI e a resolução que você escolheu.", "aj2": " Você usou DPI sem resolução, então a sensi foi ajustada só pela DPI.", "aj3": " iPhone normalmente não permite mudar a DPI, então use esse valor só se o seu aparelho permitir.", "aj4": " A resolução automática é uma sugestão pelo nível do aparelho. Nunca use resolução maior que a original da tela.", "errNav": "Seu navegador não conseguiu verificar a chave. Abra no Chrome.", "errConf": "Não consegui conferir a chave agora. Tente de novo em instantes.", "errInv": "Chave inválida. Confira e tente de novo.", "upTit": "Nova versão disponível!", "upSub": "Atualize para continuar usando o app.", "upBtn": "ATUALIZAR AGORA", "upWait": "Atualizando..."}, "en": {"lockSub": "Enter your access key to continue.", "entrar": "ENTER", "semChave": "No key? Talk to the seller to buy access.", "sub": "Pick your phone and generate a sensitivity to practice and fine-tune.", "aviso": "<b>Notice:</b> resolution only works together with DPI. If you turn on resolution without DPI, it is ignored and the sensitivity is calculated from the phone only.", "marca": "Brand", "modelo": "Model", "nivel": "Device tier", "estilo": "Play style", "ajustes": "Screen settings", "usarDpi": "Use DPI", "usarRes": "Use resolution", "usarBtn": "Use fire button", "phDpi": "Enter the DPI (e.g. 400)", "phBtn": "Button size (10 to 100%)", "gerar": "GENERATE SENSI", "copiar": "COPY SENSI", "copiado": "COPIED!", "dicasTit": "Tips for more headshots", "dicasHtml": "1. <b>Aim at head height:</b> walk with your crosshair already on the enemy's head, not the chest.<br><br>2. <b>10-minute training:</b> use training mode every day, always with the same sensi, so your hand builds muscle memory.<br><br>3. <b>One change at a time:</b> change only one sensitivity, test it, and only then change another.<br><br>4. <b>Headphones:</b> sound shows where the enemy is, so you arrive with the right aim.<br><br>5. <b>Pull up:</b> practice slowly dragging your finger upward from the fire button when you start shooting, to keep the aim on the head.<br><br>6. <b>Rest your hand:</b> a tired hand misses more. Take breaks between matches.", "comoHtml": "<b>How to apply DPI and resolution:</b> on Android, enable developer options and change the \"smallest width\" (DPI). Resolution is usually changed with Brevent or ADB. Write down the original values so you can go back. Changing these settings can make the screen too small or break some apps.<br><br>The generated sensi is a starting point. Test it in training and adjust in steps of 5 points.", "t0": "Basic", "t1": "Mid-range", "t2": "Flagship", "e0": "Rush", "e1": "Balanced", "e2": "Long range", "m0": "I choose the DPI", "m1": "Automatic DPI", "r0": "I choose the resolution", "r1": "Automatic resolution", "b0": "I choose the size", "b1": "Automatic button", "n0": "General", "n1": "Red dot", "n2": "2x Scope", "n3": "4x Scope", "n4": "AWM", "n5": "Free look", "outraMarca": "Other brand", "outroModelo": "Other model (not listed)", "outroSuf": " (other model)", "semDpi": "No DPI", "dpiLbl": "DPI", "auto": "automatic", "resLbl": "resolution", "btnLbl": "Fire button", "btnAuto": "(automatic)", "feito": "Made with SensVIP", "errAtive": "Turn on DPI first. Without DPI, resolution doesn't apply to the sensi.", "errDpi": "Enter a DPI between 120 and 3000.", "errBtn": "Enter a button size between 10 and 100.", "dica0": "Your style is rush: in close combat, make short movements and practice 3 to 5 bullet bursts with the red dot.", "dica1": "Your style is balanced: practice quickly switching aim between the red dot and the 2x, to fight at close and mid range.", "dica2": "Your style is long range: make small movements and practice the 4x and the AWM, standing still and moving slowly.", "aj1": "Too fast? Lower everything by <b>5 points</b>. Too heavy? Raise it by <b>5 points</b>. Test in training before playing ranked. The sensi was already combined with the button, DPI and resolution you chose.", "aj2": " You used DPI without resolution, so the sensi was adjusted by DPI only.", "aj3": " iPhones usually don't allow changing the DPI, so only use this value if your device allows it.", "aj4": " Automatic resolution is a suggestion based on the device tier. Never use a resolution higher than the screen's original.", "errNav": "Your browser could not verify the key. Open it in Chrome.", "errConf": "Couldn't check the key right now. Try again in a moment.", "errInv": "Invalid key. Check it and try again.", "upTit": "New version available!", "upSub": "Update to keep using the app.", "upBtn": "UPDATE NOW", "upWait": "Updating..."}, "es": {"lockSub": "Escribe tu clave de acceso para entrar.", "entrar": "ENTRAR", "semChave": "¿No tienes clave? Habla con el vendedor para comprar el acceso.", "sub": "Elige tu celular y genera una sensi para entrenar y ajustar.", "aviso": "<b>Atención:</b> la resolución solo funciona junto con el DPI. Si activas la resolución sin DPI, se ignora y la sensi se calcula solo según el celular.", "marca": "Marca", "modelo": "Modelo", "nivel": "Nivel del dispositivo", "estilo": "Estilo de juego", "ajustes": "Ajustes de pantalla", "usarDpi": "Usar DPI", "usarRes": "Usar resolución", "usarBtn": "Usar botón de disparo", "phDpi": "Escribe el DPI (ej: 400)", "phBtn": "Tamaño del botón (10 a 100%)", "gerar": "GENERAR SENSI", "copiar": "COPIAR SENSI", "copiado": "¡COPIADO!", "dicasTit": "Consejos para dar más tiros a la cabeza", "dicasHtml": "1. <b>Mira a la altura de la cabeza:</b> camina ya con la mira en la cabeza del enemigo, no en el pecho.<br><br>2. <b>Entrenamiento de 10 minutos:</b> usa el modo entrenamiento todos los días, siempre con la misma sensi, para que la mano cree memoria.<br><br>3. <b>Un cambio a la vez:</b> modifica solo una sensi, pruébala y solo después cambia otra.<br><br>4. <b>Auriculares:</b> el sonido muestra dónde está el enemigo y llegas ya con la mira correcta.<br><br>5. <b>Arrastre hacia arriba:</b> entrena a arrastrar el dedo despacio hacia arriba, desde el botón de disparo, al abrir fuego, para mantener la mira en la cabeza.<br><br>6. <b>Descansa la mano:</b> una mano cansada falla más. Haz pausas entre partidas.", "comoHtml": "<b>Cómo aplicar DPI y resolución:</b> en Android, activa las opciones de desarrollador y cambia el \"ancho mínimo\" (DPI). La resolución suele cambiarse con Brevent o ADB. Anota los valores originales para volver a la normalidad. Cambiar estos ajustes puede dejar la pantalla demasiado pequeña o hacer fallar algunas apps.<br><br>La sensi generada es un punto de partida. Prueba en el entrenamiento y ajusta de 5 en 5 puntos.", "t0": "Básico", "t1": "Intermedio", "t2": "Gama alta", "e0": "Rush", "e1": "Equilibrado", "e2": "Larga distancia", "m0": "Yo elijo el DPI", "m1": "DPI automático", "r0": "Yo elijo la resolución", "r1": "Resolución automática", "b0": "Yo elijo el tamaño", "b1": "Botón automático", "n0": "General", "n1": "Punto rojo", "n2": "Mira 2x", "n3": "Mira 4x", "n4": "AWM", "n5": "Vista libre", "outraMarca": "Otra marca", "outroModelo": "Otro modelo (no listado)", "outroSuf": " (otro modelo)", "semDpi": "Sin DPI", "dpiLbl": "DPI", "auto": "automática", "resLbl": "resolución", "btnLbl": "Botón de disparo", "btnAuto": "(automático)", "feito": "Hecho en SensVIP", "errAtive": "Activa el DPI primero. Sin DPI, la resolución no sirve para la sensi.", "errDpi": "Escribe un DPI entre 120 y 3000.", "errBtn": "Escribe un tamaño de botón entre 10 y 100.", "dica0": "Tu estilo es rush: en combate cercano, haz movimientos cortos y entrena ráfagas de 3 a 5 balas con el punto rojo.", "dica1": "Tu estilo es equilibrado: entrena el cambio rápido de mira entre el punto rojo y la 2x, para pelear de cerca y a media distancia.", "dica2": "Tu estilo es larga distancia: haz movimientos pequeños y entrena la 4x y la AWM, quieto y en movimiento lento.", "aj1": "¿Muy rápida? Baja <b>5 puntos</b> en todo. ¿Muy pesada? Sube <b>5 puntos</b>. Prueba en el entrenamiento antes de jugar clasificatoria. La sensi ya se combinó con el botón, el DPI y la resolución que elegiste.", "aj2": " Usaste DPI sin resolución, así que la sensi se ajustó solo por el DPI.", "aj3": " El iPhone normalmente no permite cambiar el DPI, así que usa este valor solo si tu dispositivo lo permite.", "aj4": " La resolución automática es una sugerencia según el nivel del dispositivo. Nunca uses una resolución mayor que la original de la pantalla.", "errNav": "Tu navegador no pudo verificar la clave. Ábrelo en Chrome.", "errConf": "No pude comprobar la clave ahora. Inténtalo de nuevo en unos instantes.", "errInv": "Clave inválida. Revísala e inténtalo de nuevo.", "upTit": "¡Nueva versión disponible!", "upSub": "Actualiza para seguir usando la app.", "upBtn": "ACTUALIZAR AHORA", "upWait": "Actualizando..."}};
+var LANG="pt";
+try{var sl=localStorage.getItem("sv_lang");if(sl&&TX[sl]){LANG=sl}else{var nl=(navigator.language||"pt").toLowerCase();LANG=nl.indexOf("es")===0?"es":(nl.indexOf("en")===0?"en":"pt")}}catch(e){}
+function T(k){var d=TX[LANG]||TX.pt;return (k in d)?d[k]:(TX.pt[k]||k)}
+var SEGS=[],regen=false;
 var MARCAS=["Samsung","Xiaomi","POCO","Redmi","Motorola","Realme","Infinix","Tecno","Itel","Oppo","Vivo","OnePlus","Honor","Huawei","Apple (iPhone)","Google Pixel","Asus ROG Phone","Nubia / RedMagic","Black Shark","Lenovo","Nokia","Sony Xperia","LG","ZTE","TCL","Meizu","Umidigi","Blackview","Cubot","Lava","Outra marca"];
 var GAMER=["Asus ROG Phone","Nubia / RedMagic","Black Shark"];
-var TIERS=[["Básico",0],["Intermediário",1],["Topo de linha",2]];
-var ESTILOS=[["Rush",0],["Equilibrado",1],["Longa distância",2]];
+var TIERS=[["t0",0],["t1",1],["t2",2]];
+var ESTILOS=[["e0",0],["e1",1],["e2",2]];
 var DPIS=[320,360,400,420,450,480];
 var RES=["720x1600","720x1520","1080x2400","1080x1920"];
 var BASE=[[92,88,84,78,50,72],[88,84,80,74,46,68],[84,80,76,70,42,64]];
@@ -155,7 +164,7 @@ function $(i){return document.getElementById(i)}
 function fillModelos(){
   var m=$("marca").value,sel=$("modelo");sel.innerHTML="";
   (M[m]||[]).forEach(function(x,i){var o=document.createElement("option");o.value=i;o.textContent=x[0];sel.appendChild(o)});
-  var o=document.createElement("option");o.value="-1";o.textContent="Outro modelo (não listado)";sel.appendChild(o);
+  var o=document.createElement("option");o.value="-1";o.textContent=T("outroModelo");sel.appendChild(o);
   pickModelo();
 }
 function pickModelo(){
@@ -166,7 +175,7 @@ var lastTxt="";
 var DICAS=["Seu estilo é rush: no combate de perto, faça movimentos curtos e treine rajadas de 3 a 5 balas com o ponto vermelho.","Seu estilo é equilibrado: treine a troca rápida de mira entre o ponto vermelho e a 2x, para lutar perto e médio.","Seu estilo é longa distância: faça movimentos pequenos e treine a 4x e a AWM, parado e em movimento lento."];
 $("copiar").onclick=function(){
   var b=$("copiar");
-  function ok(){b.textContent="COPIADO!";setTimeout(function(){b.textContent="COPIAR SENSI"},2000)}
+  function ok(){b.textContent=T("copiado");setTimeout(function(){b.textContent=T("copiar")},2000)}
   function fb(){var t=document.createElement("textarea");t.value=lastTxt;document.body.appendChild(t);t.select();try{document.execCommand("copy");ok()}catch(e){}document.body.removeChild(t)}
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(lastTxt).then(ok,fb)}else{fb()}
 };
@@ -187,12 +196,12 @@ function saveKey(k){try{localStorage.setItem("sv_key",k)}catch(e){}}
 async function tryKey(k,silent){
   k=(k||"").trim().toUpperCase();
   var h;
-  try{h=await sha("sensvip:"+k)}catch(e){if(!silent)keyErr("Seu navegador não conseguiu verificar a chave. Abra no Chrome.");return}
+  try{h=await sha("sensvip:"+k)}catch(e){if(!silent)keyErr(T("errNav"));return}
   if(KEYS.indexOf(h)>-1){saveKey(k);unlock();return}
   var r=await checkRemote(k);
   if(r==="ok"){saveKey(k);unlock()}
-  else if(r==="err"){if(silent){unlock()}else{keyErr("Não consegui conferir a chave agora. Tente de novo em instantes.")}}
-  else if(!silent){keyErr("Chave inválida. Confira e tente de novo.")}
+  else if(r==="err"){if(silent){unlock()}else{keyErr(T("errConf"))}}
+  else if(!silent){keyErr(T("errInv"))}
 }
 $("keyBtn").onclick=function(){tryKey($("keyIn").value)};
 $("keyIn").onkeydown=function(e){if(e.key==="Enter")tryKey($("keyIn").value)};
@@ -235,19 +244,20 @@ function autoDpi(marca){
   return base;
 }
 function seg(id,arr,key){
+  SEGS.push([id,arr]);
   var el=$(id);
   arr.forEach(function(a){
     var b=document.createElement("button");
-    b.textContent=a[0];
+    b.textContent=T(a[0]);
     if(st[key]===a[1])b.className="on";
     b.onclick=function(){st[key]=a[1];[].forEach.call(el.children,function(c){c.className=""});b.className="on";sync()};
     el.appendChild(b);
   });
 }
-MARCAS.forEach(function(m){var o=document.createElement("option");o.textContent=m;$("marca").appendChild(o)});
+MARCAS.forEach(function(m){var o=document.createElement("option");o.value=m;o.textContent=(m==="Outra marca")?T("outraMarca"):m;$("marca").appendChild(o)});
 RES.forEach(function(r){var o=document.createElement("option");o.value=r;o.textContent=r;$("resVal").appendChild(o)});
-seg("tier",TIERS,"tier");seg("estilo",ESTILOS,"estilo");seg("dpiModo",[["Eu escolho a DPI",0],["DPI automática",1]],"modo");seg("resModo",[["Eu escolho a resolução",0],["Resolução automática",1]],"rmodo");
-seg("btnModo",[["Eu escolho o tamanho",0],["Botão automático",1]],"bmodo");
+seg("tier",TIERS,"tier");seg("estilo",ESTILOS,"estilo");seg("dpiModo",[["m0",0],["m1",1]],"modo");seg("resModo",[["r0",0],["r1",1]],"rmodo");
+seg("btnModo",[["b0",0],["b1",1]],"bmodo");
 $("marca").onchange=fillModelos;$("modelo").onchange=pickModelo;fillModelos();
 
 function sync(){
@@ -267,7 +277,7 @@ function sync(){
 $("dpi").onchange=sync;$("res").onchange=sync;$("btn").onchange=sync;
 $("cRes").onclick=function(){
   if(!$("dpi").checked){
-    var e=$("erro");e.textContent="Ative a DPI primeiro. Sem DPI, a resolução não serve para a sensi.";e.className="err";
+    var e=$("erro");e.textContent=T("errAtive");e.className="err";
     setTimeout(function(){e.className="err hide"},4000);
   }
 };
@@ -280,38 +290,52 @@ $("gerar").onclick=function(){
   if(estilo===2){v[0]-=4;v[1]-=3;v[3]+=4;v[4]+=4}
   if(GAMER.indexOf(marca)>-1){v=v.map(function(x){return x+2})}
   if(marca==="Apple (iPhone)"){v=v.map(function(x){return x-3})}
-  var dpi=0,desc="Sem DPI";
+  var dpi=0,desc=T("semDpi");
   if(dpiOn){
     dpi=(st.modo===1)?autoDpi(marca):parseInt($("dpiVal").value,10);
-    if(isNaN(dpi)||dpi<120||dpi>3000){var e=$("erro");e.textContent="Digite uma DPI entre 120 e 3000.";e.className="err";setTimeout(function(){e.className="err hide"},4000);return}
+    if(isNaN(dpi)||dpi<120||dpi>3000){var e=$("erro");e.textContent=T("errDpi");e.className="err";setTimeout(function(){e.className="err hide"},4000);return}
     var cut=Math.round(Math.log2(dpi/320)*8);
     v=v.map(function(x,i){return i===4?x-Math.round(cut/2):x-cut});
-    desc="DPI "+dpi+(st.modo===1?" (automática)":"");
+    desc=T("dpiLbl")+" "+dpi+(st.modo===1?" ("+T("auto")+")":"");
     if(resOn){
       var r=(st.rmodo===1)?autoRes(marca):$("resVal").value;
       var rw=parseInt(r,10),rd=Math.round((1080-rw)/120);v=v.map(function(x){return x+rd});
-      desc+=" + resolução "+r+(st.rmodo===1?" (automática)":"");
+      desc+=" + "+T("resLbl")+" "+r+(st.rmodo===1?" ("+T("auto")+")":"");
     }
   }
   var bv=null,bn=(st.bmodo===1);
   if($("btn").checked){
-    if(bn){bv=autoBtn(marca,dpi)}else{bv=parseInt($("btnVal").value,10);if(isNaN(bv)||bv<10||bv>100){var e=$("erro");e.textContent="Digite um tamanho de botão entre 10 e 100.";e.className="err";setTimeout(function(){e.className="err hide"},4000);return}}
+    if(bn){bv=autoBtn(marca,dpi)}else{bv=parseInt($("btnVal").value,10);if(isNaN(bv)||bv<10||bv>100){var e=$("erro");e.textContent=T("errBtn");e.className="err";setTimeout(function(){e.className="err hide"},4000);return}}
     v=v.map(function(x,i){return x-Math.round((bv-50)/8*(i===4?0.5:1))});
   }
   v=v.map(function(x){return Math.max(1,Math.min(200,Math.round(x*2)))});
-  var mi=parseInt($("modelo").value,10),nome=(mi>=0&&M[marca])?M[marca][mi][0]:marca+" (outro modelo)";
+  var mi=parseInt($("modelo").value,10),nome=(mi>=0&&M[marca])?M[marca][mi][0]:marca+T("outroSuf");
   $("tit").textContent=nome+" • "+desc;
   var h="";
-  v.forEach(function(x,i){h+='<div class="row"><div class="top"><span>'+NOMES[i]+'</span><span>'+x+'</span></div><div class="bar"><i style="width:'+(x/2)+'%"></i></div></div>'});
-  if(bv!==null){if(bn){}else{bv=parseInt($("btnVal").value,10);if(isNaN(bv)||bv<10||bv>100){var e=$("erro");e.textContent="Digite um tamanho de botão entre 10 e 100.";e.className="err";setTimeout(function(){e.className="err hide"},4000);return}}h+='<div class="row"><div class="top"><span>Botão de tiro'+(bn?' (automático)':'')+'</span><span>'+bv+'%</span></div><div class="bar"><i style="width:'+bv+'%"></i></div></div>'}
+  v.forEach(function(x,i){h+='<div class="row"><div class="top"><span>'+T("n"+i)+'</span><span>'+x+'</span></div><div class="bar"><i style="width:'+(x/2)+'%"></i></div></div>'});
+  if(bv!==null){if(bn){}else{bv=parseInt($("btnVal").value,10);if(isNaN(bv)||bv<10||bv>100){var e=$("erro");e.textContent=T("errBtn");e.className="err";setTimeout(function(){e.className="err hide"},4000);return}}h+='<div class="row"><div class="top"><span>'+T("btnLbl")+(bn?' '+T("btnAuto"):'')+'</span><span>'+bv+'%</span></div><div class="bar"><i style="width:'+bv+'%"></i></div></div>'}
   $("lista").innerHTML=h;
-  lastTxt=nome+" • "+desc+"\n"+v.map(function(x,i){return NOMES[i]+": "+x}).join("\n")+(bv!==null?"\nBotão de tiro: "+bv+"%":"")+"\nFeito no SensVIP";
+  lastTxt=nome+" • "+desc+"\n"+v.map(function(x,i){return T("n"+i)+": "+x}).join("\n")+(bv!==null?"\n"+T("btnLbl")+": "+bv+"%":"")+"\n"+T("feito");
   $("dicas").className="card";["out","dicas"].forEach(function(id){var el=$(id);el.style.animation="none";void el.offsetWidth;el.style.animation=""});
-  $("dicaEstilo").textContent=DICAS[st.estilo];
-  $("ajuste").innerHTML="Ficou muito rápido? Diminua <b>5 pontos</b> em tudo. Ficou pesado? Aumente <b>5 pontos</b>. Teste no treino antes de jogar ranqueada. A sensi já foi combinada com o botão, a DPI e a resolução que você escolheu."+(dpiOn&&!resOn?" Você usou DPI sem resolução, então a sensi foi ajustada só pela DPI.":"")+(marca==="Apple (iPhone)"&&dpiOn?" iPhone normalmente não permite mudar a DPI, então use esse valor só se o seu aparelho permitir.":"")+(resOn&&st.rmodo===1?" A resolução automática é uma sugestão pelo nível do aparelho. Nunca use resolução maior que a original da tela.":"");
+  $("dicaEstilo").textContent=T("dica"+st.estilo);
+  $("ajuste").innerHTML=T("aj1")+(dpiOn&&!resOn?T("aj2"):"")+(marca==="Apple (iPhone)"&&dpiOn?T("aj3"):"")+(resOn&&st.rmodo===1?T("aj4"):"");
   $("out").className="card";
-  $("out").scrollIntoView({behavior:"smooth"});
+  if(!regen)$("out").scrollIntoView({behavior:"smooth"});
 };
+
+function applyLang(){
+  document.documentElement.lang=({pt:"pt-BR",en:"en-US",es:"es"})[LANG]||"pt-BR";
+  [].forEach.call(document.querySelectorAll("[data-i18n]"),function(el){el.textContent=T(el.getAttribute("data-i18n"))});
+  [].forEach.call(document.querySelectorAll("[data-i18n-html]"),function(el){el.innerHTML=T(el.getAttribute("data-i18n-html"))});
+  [].forEach.call(document.querySelectorAll("[data-i18n-ph]"),function(el){el.placeholder=T(el.getAttribute("data-i18n-ph"))});
+  SEGS.forEach(function(x){var el=$(x[0]);x[1].forEach(function(a,i){if(el.children[i])el.children[i].textContent=T(a[0])})});
+  var mo=$("marca").options;for(var i=0;i<mo.length;i++){if(mo[i].value==="Outra marca")mo[i].textContent=T("outraMarca")}
+  var md=$("modelo").options;for(var j=0;j<md.length;j++){if(md[j].value==="-1")md[j].textContent=T("outroModelo")}
+  [].forEach.call(document.querySelectorAll("#langs button"),function(b){b.className=(b.getAttribute("data-l")===LANG)?"on":""});
+  if(!$("out").classList.contains("hide")){regen=true;try{$("gerar").onclick()}catch(e){}regen=false}
+}
+[].forEach.call(document.querySelectorAll("#langs button"),function(b){b.onclick=function(){LANG=b.getAttribute("data-l");try{localStorage.setItem("sv_lang",LANG)}catch(e){}applyLang()}});
+applyLang();
 </script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){})})}</script>
 <button id="instalar" style="display:none;position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:60;padding:15px;font:700 20px 'Barlow Condensed','Arial Narrow',system-ui,sans-serif;color:#fff;border:0;border-radius:12px;background:linear-gradient(135deg,#ff2d75,#ff8a00);box-shadow:0 8px 24px rgba(255,45,117,.5);cursor:pointer">📲 INSTALAR APP</button>
@@ -339,12 +363,12 @@ window.addEventListener("appinstalled",function(){ib.style.display="none"});})()
     o.style.cssText="position:fixed;top:0;left:0;right:0;bottom:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.65)";
     var d=document.createElement("div");
     d.style.cssText="width:100%;max-width:340px;padding:24px 20px;border-radius:18px;background:linear-gradient(135deg,#ff2d75,#7c3aed);color:#fff;font:700 22px system-ui,sans-serif;box-shadow:0 12px 40px rgba(0,0,0,.6);text-align:center";
-    d.innerHTML='<div style="font-size:38px;margin-bottom:6px">🔄</div><div style="margin-bottom:6px">Nova versão disponível!</div><div style="font-size:15px;font-weight:500;opacity:.9;margin-bottom:16px">Atualize para continuar usando o app.</div>';
+    d.innerHTML='<div style="font-size:38px;margin-bottom:6px">🔄</div><div style="margin-bottom:6px">'+T("upTit")+'</div><div style="font-size:15px;font-weight:500;opacity:.9;margin-bottom:16px">'+T("upSub")+'</div>';
     var b=document.createElement("button");
-    b.textContent="ATUALIZAR AGORA";
+    b.textContent=T("upBtn");
     b.style.cssText="width:100%;padding:12px;border:0;border-radius:10px;background:#fff;color:#4c1d95;font:800 17px system-ui,sans-serif;cursor:pointer";
     b.onclick=function(){
-      b.textContent="Atualizando...";
+      b.textContent=T("upWait");
       try{localStorage.setItem(KEY,h)}catch(e){}
       limpar().then(function(){
         var u=["index.html",location.pathname,"fundo2.jpg"];
