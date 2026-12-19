@@ -169,7 +169,7 @@ $("copiar").onclick=function(){
   function fb(){var t=document.createElement("textarea");t.value=lastTxt;document.body.appendChild(t);t.select();try{document.execCommand("copy");ok()}catch(e){}document.body.removeChild(t)}
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(lastTxt).then(ok,fb)}else{fb()}
 };
-var KEYS=["f1669bbf65f80c6026d9fcc9c05670d8231d5873f59617b507194f12d6d7aea9","ed5e29c75af8fd7febda22d984021581b564e9b934854dee1881d5358a480f6f","93f39b3d093b6516ff19f0734826e32ff5dbb32f6d77ca060008eee874a25304","dbbb078ae1e07cda3b4b29fcfbbb0a5082cfc8fb51bd20203f2ffcc27096a191","355e96ff6f2d6011fdb35cf287480dc9c84f92cc571efb3678b153a161baeac6","19df64fd62a1f9af285dd4f2efef8d245e41b2f6cf46c67924e42b9fa10fc13b","855e10ce2dd469661d36ff35a26061b8d61d2d38ae79f05aae37fda4e3cbdaeb","b9db47e0d0a3a7e371465b2bf60faa7dac1b015d4cf868162ca670828cf73887","032c5dd5e5f69945791d4e68fa52d96b91cbe8f29286ddd605556e348c4f7af2","2ea5e64c3f4b4cffca215ca778edc2832d7ca8667f5a37796c13919b7ab4b2fd"];
+var KEYS=["fbac2a00663e1a50530c59aff85389f593b3a88b28f2c236a1f982280a4fdace","f1669bbf65f80c6026d9fcc9c05670d8231d5873f59617b507194f12d6d7aea9","ed5e29c75af8fd7febda22d984021581b564e9b934854dee1881d5358a480f6f","93f39b3d093b6516ff19f0734826e32ff5dbb32f6d77ca060008eee874a25304","dbbb078ae1e07cda3b4b29fcfbbb0a5082cfc8fb51bd20203f2ffcc27096a191","355e96ff6f2d6011fdb35cf287480dc9c84f92cc571efb3678b153a161baeac6","19df64fd62a1f9af285dd4f2efef8d245e41b2f6cf46c67924e42b9fa10fc13b","855e10ce2dd469661d36ff35a26061b8d61d2d38ae79f05aae37fda4e3cbdaeb","b9db47e0d0a3a7e371465b2bf60faa7dac1b015d4cf868162ca670828cf73887","032c5dd5e5f69945791d4e68fa52d96b91cbe8f29286ddd605556e348c4f7af2","2ea5e64c3f4b4cffca215ca778edc2832d7ca8667f5a37796c13919b7ab4b2fd"];
 async function sha(s){var b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")}
 function keyErr(m){var e=$("keyErr");e.textContent=m;e.className="err"}
 function unlock(){$("lock").className="hide";$("app").className=""}
@@ -319,6 +319,45 @@ $("gerar").onclick=function(){
 window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;ib.style.display="block"});
 ib.onclick=function(){if(!dp)return;dp.prompt();dp.userChoice.then(function(){dp=null;ib.style.display="none"})};
 window.addEventListener("appinstalled",function(){ib.style.display="none"});})();
+</script>
+<script>
+(function(){
+  var KEY="sv_ver",last=0,shown=false;
+  function newest(){
+    return fetch("index.html?chk="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){return sha(t)});
+  }
+  function limpar(){
+    var p=[];
+    try{if(navigator.serviceWorker){p.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}))}}catch(e){}
+    try{if(window.caches){p.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}))}}catch(e){}
+    return Promise.all(p).catch(function(){});
+  }
+  function aviso(h){
+    if(shown)return;shown=true;
+    var d=document.createElement("div");
+    d.style.cssText="position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:100;padding:14px;border-radius:14px;background:linear-gradient(135deg,#ff2d75,#7c3aed);color:#fff;font:700 17px system-ui,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.55);text-align:center";
+    d.innerHTML='<div style="margin-bottom:10px">🔄 Nova versão disponível!</div>';
+    var b=document.createElement("button");
+    b.textContent="ATUALIZAR AGORA";
+    b.style.cssText="width:100%;padding:12px;border:0;border-radius:10px;background:#fff;color:#4c1d95;font:800 17px system-ui,sans-serif;cursor:pointer";
+    b.onclick=function(){
+      b.textContent="Atualizando...";
+      try{localStorage.setItem(KEY,h)}catch(e){}
+      limpar().then(function(){location.href=location.pathname+"?v="+Date.now()});
+    };
+    d.appendChild(b);document.body.appendChild(d);
+  }
+  function checar(){
+    if(Date.now()-last<60000)return;last=Date.now();
+    newest().then(function(h){
+      var old=null;try{old=localStorage.getItem(KEY)}catch(e){}
+      if(!old){try{localStorage.setItem(KEY,h)}catch(e){}return}
+      if(old!==h)aviso(h);
+    }).catch(function(){});
+  }
+  setTimeout(checar,2500);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)checar()});
+})();
 </script>
 </body>
 </html>
