@@ -1,5 +1,38 @@
-const C="sensvip-v1";
-const F=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png"];
-self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)));self.skipWaiting()});
-self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim()});
-self.addEventListener("fetch",e=>{e.respondWith(fetch(e.request).then(r=>{const c=r.clone();caches.open(C).then(x=>x.put(e.request,c));return r}).catch(()=>caches.match(e.request)))});
+// SENSVIP - service worker: sempre tenta a versão NOVA primeiro; só usa a cópia guardada se estiver sem internet.
+var CACHE = "sensvip-v4";
+var ARQ = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "fundo2.jpg"];
+
+self.addEventListener("install", function (e) {
+  self.skipWaiting();
+  e.waitUntil(caches.open(CACHE).then(function (c) {
+    return Promise.all(ARQ.map(function (u) {
+      return fetch(u, { cache: "reload" }).then(function (r) { if (r.ok) return c.put(u, r); }).catch(function () {});
+    }));
+  }));
+});
+
+self.addEventListener("activate", function (e) {
+  e.waitUntil(
+    caches.keys()
+      .then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); })); })
+      .then(function () { return self.clients.claim(); })
+  );
+});
+
+self.addEventListener("fetch", function (e) {
+  var req = e.request;
+  var url = new URL(req.url);
+  if (req.method !== "GET" || url.origin !== location.origin) return;
+  if (url.search.indexOf("chk=") > -1) return; // checagem de versão: deixa ir direto para a internet
+  e.respondWith(
+    fetch(req, { cache: "no-cache" }).then(function (r) {
+      if (r.ok && r.status === 200 && url.search === "") {
+        var cp = r.clone();
+        caches.open(CACHE).then(function (c) { return c.put(req, cp); }).catch(function () {});
+      }
+      return r;
+    }).catch(function () {
+      return caches.match(req, { ignoreSearch: true }).then(function (m) { return m || caches.match("index.html"); });
+    })
+  );
+});
