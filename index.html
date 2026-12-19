@@ -12,6 +12,7 @@
 *{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:radial-gradient(circle at 15% -10%,rgba(255,45,117,.4),transparent 45%),radial-gradient(circle at 95% 0,rgba(0,194,255,.35),transparent 40%),var(--bg);background-attachment:fixed;color:var(--tx);font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;font-size:18px}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:linear-gradient(rgba(8,4,20,.55),rgba(8,4,20,.7)),url(fundo.jpg) center/cover no-repeat;pointer-events:none}
 main{max-width:520px;margin:0 auto;padding:20px 16px 40px}
 h1{font-size:52px;line-height:1;margin:0 0 4px;font-weight:800;letter-spacing:.5px}
 h1 span{background:linear-gradient(90deg,#ff2d75,#ffb800);-webkit-background-clip:text;background-clip:text;color:transparent}
